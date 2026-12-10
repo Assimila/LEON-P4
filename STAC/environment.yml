@@ -1,0 +1,12 @@
+name: LEON-P4-STAC
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python==3.15
+  - pystac
+  - jsonschema
+  - rio-stac
+  - rio-cogeo
+  - rioxarray
+  - s3cmd
