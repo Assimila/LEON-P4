@@ -10,3 +10,6 @@ dependencies:
   - rio-cogeo
   - rioxarray
   - s3cmd
+  - geopandas
+  - pyarrow  # to read parquet
+  
