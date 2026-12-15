@@ -107,8 +107,11 @@ def read_species_name_and_extent(path: Path) -> tuple[str, BBox, BBox, str]:
     Every row must name the same species.
 
     Returns:
-        Species name, the extent in WGS84, the same extent in the file CRS,
-        and the CRS code.
+        Tuple of:
+        - Species name
+        - WGS84 bounding box
+        - native CRS bounding box
+        - native CRS code
     """
     gdf = gpd.read_parquet(path, columns=["species", "geometry"])
     names = sorted({str(name) for name in gdf["species"].dropna()})
@@ -123,7 +126,9 @@ def read_species_name_and_extent(path: Path) -> tuple[str, BBox, BBox, str]:
         raise SystemExit(1)
     west, south, east, north = (float(value) for value in gdf.total_bounds)
     native_bbox: BBox = (west, south, east, north)
-    west, south, east, north = (float(value) for value in gdf.to_crs("EPSG:4326").total_bounds)
+    west, south, east, north = (
+        float(value) for value in gdf.to_crs("EPSG:4326").total_bounds
+    )
     wgs84_bbox: BBox = (west, south, east, north)
     return names[0], wgs84_bbox, native_bbox, gdf.crs.to_string()
 
@@ -134,13 +139,15 @@ def build_item(path: Path) -> pystac.Item:
     west, south, east, north = bbox
     geometry = {
         "type": "Polygon",
-        "coordinates": [[
-            [west, south],
-            [east, south],
-            [east, north],
-            [west, north],
-            [west, south],
-        ]],
+        "coordinates": [
+            [
+                [west, south],
+                [east, south],
+                [east, north],
+                [west, north],
+                [west, south],
+            ]
+        ],
     }
     start = datetime.datetime(OBS_YEAR, 1, 1, tzinfo=datetime.timezone.utc)
     end = datetime.datetime(OBS_YEAR, 12, 31, 23, 59, 59, tzinfo=datetime.timezone.utc)
