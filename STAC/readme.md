@@ -9,32 +9,42 @@ PRR requires:
 - Which must also pass [PRR Collections Specifications](https://eoresults.esa.int/prr_collection_specifications.html)
 - And is validated by https://eoresults.esa.int/prr_collection_editor.html
 
-For this pilot, the output dataset is small enough to be held locally,
-so that we can build the STAC in a neighbouring directory.
+The output experimental dataset and the generated catalogue live on `/mnt/d/P4`.
+Here we assume that you have a directory structure like this:
 
 ```bash
-$ tree
-.
-├── STAC
-│   ├── catalog.json
-│   └── <collection-1>
-│       ├── collection.json
-│       ├── thumbnail.png
-│       └── items/
-│           ├── <item-1>.json
-│           └── ...
+$ tree -L 2 /mnt/d/P4/
+/mnt/d/P4/
+├── D2.5_Output_Experimental_Dataset-V2.1-P4_data
+│   ├── NL_grasslands_agri.png
+│   ├── README.md
+│   ├── desktop.ini
+│   ├── eea_grids_filtered_nl.gpkg
+│   ├── metrics
+│   │   └── ...
+│   ├── models
+│   │   └── ...
+│   ├── predictions
+│   │   └── ...
+│   └── summary
+│       └── ...
 ├── data
-│   └── <output experimental dataset as provided by the project team>
-├── descriptions
-│   ├── <collection-1>.md
-│   └── ...
-├── thumbnails
-│   ├── <collection-1>.png
-│   └── ...
-├── environment.yml
-├── readme.md
-└── stac-ify.py
+│   └── <cloud optimised data products>
+└── STAC
+    ├── catalog.json
+    └── <collection-1>
+        ├── collection.json
+        ├── thumbnail.png
+        └── items/
+            ├── <item-1>.json
+            └── ...
 ```
+
+1. Create the directory structure above
+2. Create and activate the conda environment
+3. run `geo-ify.py` to create the cloud optimised data products
+4. run `stac-ify.py` to create the STAC catalogue
+5. push data/ and STAC/ to the S3 bucket
 
 # create conda environment
 
@@ -60,8 +70,8 @@ conda env update -f environment.yml
 in Creodias WAW3-2 region
 
 ```bash
-s3cmd -c s3cfg.txt put -r ./data s3://LEON-P4/
-s3cmd -c s3cfg.txt put -r ./STAC s3://LEON-P4/
+s3cmd -c s3cfg.txt put -r /mnt/d/P4/data s3://LEON-P4/
+s3cmd -c s3cfg.txt put -r /mnt/d/P4/STAC s3://LEON-P4/
 ```
 
 ## Check STAC browser
